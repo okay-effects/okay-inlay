@@ -153,3 +153,47 @@ domain.
 3. How should the trunk be defined when no domain is "everything" — by a weighted mix, or by a held-out general corpus?
 4. Is the tree an artefact of corpus choice? (Repeat with different corpora for the same domain name.)
 5. What is the right control signal for residency under two competing clients (the cooperative budget)?
+
+## 12. Construction: building models from the structure (a direction, 2026-12-11)
+
+If a model's knowledge is a hierarchy of unit sets with measured profiles (§3), the profiles are not only a description
+but a BILL OF MATERIALS: a model can be assembled, grown and edited by operating on its parts. The operations of §4 get
+constructive counterparts. Each is a hypothesis with the check that would make it a result.
+
+1. **Extract** — `extract(M, K)`: a new, physically smaller model holding trunk ∪ branch(es) for the chosen domains
+   (the cut of §4 with the other experts' weights removed, not masked). A phone-sized model for one field out of a
+   35B one. Check: G1 and G3 of §6 at the physical size; speed and memory measured.
+2. **Compose** — `compose(M₁|S₁, M₂|S₂, …)`: take a trunk from one model and branches from several that share an
+   architecture and a vocabulary (same family: Qwen3.6 / Qwen4 variants, a model and its fine-tunes). Experts of a
+   fine-tune of the same base are close to the base's, so a branch transplanted from a fine-tune is plausible; across
+   unrelated models it is not (the units are not aligned). Check: transplant a code branch from a code fine-tune into
+   the base; loss and behaviour on code vs the donor, no loss elsewhere.
+3. **Extend (grow a branch)** — `extend(M, D)`: add new experts for a new domain, widen the router to send D to them,
+   freeze the trunk and the old branches, train only the new branch on D. Old domains cannot be forgotten, because
+   their units are not touched (a structural guarantee, checkable by `diff(M, M')` showing no change outside the new
+   branch). This is the controlled form of continual learning and of the lessons of okay-teach: a lesson has a place.
+4. **Edit / remove** — `remove(M, branch)`: knowledge that must go (private data, a licence, a wrong domain) is a
+   branch to delete, verified by profile (the units are gone) and by probes (the model fails on D, G2), instead of
+   hoping a fine-tune unlearned it. Check: delete a branch, measure the loss on D rises, elsewhere does not.
+5. **Shape a new model by measurement** — a student MoE's design taken from a teacher's footprints: how many experts
+   a domain needs (|K_D(α)|), how wide the trunk is, which layers carry domain differences (19–20 and 32–38 in Qwen4,
+   §8: the deep layers), so the student is narrow where the teacher's domains do not diverge and wide where they do.
+   Initialise from the teacher's cores (pruned experts, not random), then distil per branch on its domain.
+   Known relatives: sparse upcycling, branch-train-mix, MoE pruning; what is new is that the plan comes from the
+   measured hierarchy and the guarantees of §6, not from a recipe.
+6. **Compile exact branches** — okay-inlay compiles programs into weights (specs/dsl.md): units whose meaning is not
+   learned but EXACT (a lookup, a quote copier, a calendar). In a model with a hierarchy they are one more kind of
+   branch with a known profile and a known law, placed where the router already sends their domain. A model becomes
+   learned branches plus compiled ones, each with a declared guarantee. The reader of `specs/domains.md` is the router
+   from a request to such a branch.
+7. **Generate for a project** — from a project's own corpus (its code, documents, tickets): profile it, find its core,
+   extract (1) and fine-tune (G3) a small model that is mostly that project. The loop okay-teach and okay-forge
+   already run (models teaching models) gets a target shape instead of "a LoRA".
+
+What it takes before any of this is a result: the deep checks of §9 (H2–H5 first, because every construction
+rests on a core being small and a cut being recoverable), then one construction at a time, smallest first:
+`extract` for a single domain (1), then `extend` (3), whose guarantee is the cleanest.
+
+What it is not: generating a model from nothing. Everything above rearranges knowledge a trained model already
+holds; the training signal still comes from a teacher and a corpus. The theory says where knowledge lives and
+which parts can be moved, grown or removed, and with what proof.
