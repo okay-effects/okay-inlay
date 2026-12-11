@@ -112,11 +112,18 @@ only, routed experts per layer, 40 layers:
 - Coverage by the top quarter (64 of 256) of experts of a domain's sample A, on sample B of each domain: on its own
   domain 0.76–0.85 (uniform would be 0.25); on others 0.16–0.53 (en/ru closest, code/pl farthest).
 - Layers where domains differ most: 19, 20, 24, 32, 34, 36, 37, 38 (deep, not the first layers).
-- A second run with English-only controls and a shallow prune probe (loss with only a domain's top quarter of experts)
-  is queued; its numbers go here when it has run. It does not test H3 or G3/G4.
+- English-only control (`DOMAINS=code,en,jobs,ru`; `jobs` = career texts, the same language as `en` = CS prose):
+  en–jobs d = 0.51, larger than en–ru 0.36 (a different language): the divergence is not mainly language. Coverage of
+  a domain by its own top quarter 0.76–0.83, on the others 0.19–0.53.
+- Shallow cut probe (loss in nats a token on 1200 held-out tokens, no fine-tuning; only a domain's top quarter of
+  experts per layer may be picked; whole model: code 1.52, en 2.10, jobs 1.89, ru 2.14):
+  cut to code: code 1.66 (+0.14), en 2.74, jobs 3.02, ru 6.40; cut to en: en 2.46 (+0.36), code 3.14, jobs 2.98, ru 6.39.
+  A quarter of the experts keeps code almost intact (+9%) and costs the others far more, as G2 expects.
 
-What this supports: H1 (profiles differ far above noise) and a weak form of H2 (a quarter of the experts covers most of
-a domain's picks). It does NOT yet separate language from knowledge, nor say anything about quality of a cut.
+What this supports: H1 (profiles differ far above noise), a weak form of H2 (a quarter of the experts covers most of a
+domain's picks, and for code a cut to them costs +0.14 nats), and a first sign for H4 (same-language fields differ as
+much as languages). It does NOT yet test H3 (nesting), G3/G4 (fine-tune, behaviour) nor task accuracy; one sample per
+domain.
 
 ## 9. Hypotheses and the deep checks (after the theory is agreed)
 
