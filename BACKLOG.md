@@ -144,3 +144,11 @@ pass with no readback in the browser (SPRINT `readback` measures whether that ma
 few kilobytes beside an unchanged base, loaded by the model's own engine; a training signal through the block
 (item 8). Not promised: the block INSIDE the model as an ordinary adapter (an adapter changes the model's heads,
 the block needs its own).
+
+## Knowledge by units and domains (2026-12-11; specs/knowledge.md, specs/knowledge-construction.md)
+
+The theory is a draft (profiles, cores, hierarchy, cuts, residency; part 2: construction laws and the program).
+Done so far: the shallow probe (`qwen4Domains`, mlx-scala): divergence 5–10× the noise, a quarter of Qwen4's experts
+keeps code within +0.14 nats. Next, in order (knowledge-construction.md §6): 1 profiles at scale with the language /
+field controls; 2 the tree; 3 recoverable cut; 4 `extend` with the locality law; then residency, compose, shaped
+student, exact branches.
