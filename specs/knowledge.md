@@ -125,11 +125,38 @@ domain's picks, and for code a cut to them costs +0.14 nats), and a first sign f
 much as languages). It does NOT yet test H3 (nesting), G3/G4 (fine-tune, behaviour) nor task accuracy; one sample per
 domain.
 
+### 8.1 Stage 1 at scale (2026-12-14)
+
+`qwen4Profiles` (mlx-scala branch feature/qwen4, c45be30): 18 domains (scala, java, rust, swift, zig, lean, go, ts,
+python, shell, yaml, css, en-cs, en-specs, en-jobs, en-docs, ru, pl-law), 6 samples of 2000 tokens each, prefill only,
+Qwen4-35B-A3B, 40 layers x 256 experts. Run 55 minutes. Matrix: `specs/data/knowledge-stage1-matrix.csv`.
+
+- **H1 holds at scale.** Split-half noise 0.02–0.24 (css 0.24, en-docs 0.14, scala 0.12 are the noisy ones: mixed
+  content); most domains 0.02–0.07. Between-domain distances 0.05–0.69 (diagonal of the matrix is the noise).
+  Closest pairs: go–python 0.05, ts–go 0.06, lean–scala 0.07, ts–python 0.07, zig–scala 0.09, en-specs–en-cs 0.10.
+  Farthest: pl-law from everything (0.42 to ru, 0.46+ to the rest), css from English prose (0.46–0.54).
+- **H2: footprints are large when one asks for 80–90% of picks**: 80% of picks need 16–36% of the experts (pl-law
+  0.16, lean 0.22, zig 0.23 smallest; yaml 0.36, java 0.33 largest); 90% need 27–52%. So "a quarter covers most" of
+  §8 is the right order for 70–80% coverage, not for 95%. Cores are smaller for narrow, formal domains.
+- **H3: cores nest into a tree, with a shared trunk.** Average-linkage tree: {lean, scala, zig} -> {+java, rust}
+  (JVM/systems languages, heights 0.11–0.17) -> {yaml, shell, swift, ts, go, python} (scripting, heights 0.06–0.21)
+  -> css -> {ru, en-jobs, en-docs, en-cs, en-specs} (natural language, 0.11–0.33) -> pl-law outermost (0.59).
+  Structure follows the kind of text (typed languages / scripting / prose), then language. Trunk per layer (cores at
+  80%): in every domain's core 0.5 experts, in at least half of the domains 61, in any 212 of 256. So there is
+  NO real shared trunk by this measure: almost every expert is core somewhere; what is shared is a soft overlap.
+- **H4 again**: en-jobs is 0.21–0.27 from en-docs/en-specs, closer than to code but farther than en-cs–en-specs
+  0.10: field matters inside one language; ru sits nearest to English specs (0.25), not to pl-law (0.42).
+
+Consequences for the plan: a *hard* trunk-plus-branches cut is not supported (trunk is ~0 experts); a *soft* one is:
+residency by domain (H6) and per-domain hot sets (a third of the experts covers 80% of picks) have support; an
+extraction by "core at 80%" keeps a third of the experts per domain and the overlaps between related domains are
+large (typed-language cluster shares most). Untested: H5 (fine-tune), H7, generation vs prefill, neurons.
+
 ## 9. Hypotheses and the deep checks (after the theory is agreed)
 
 | | claim | check |
 |---|---|---|
-| H1 | profiles of domains differ far above the split-half floor | done shallowly; many samples, many domains |
+| H1 | profiles of domains differ far above the split-half floor | done (§8.1: 18 domains x 6 samples) |
 | H2 | a small core covers most of a domain (footprint ≪ 1) | core size vs α for each domain; neurons as well as experts |
 | H3 | cores nest into a tree; a small shared trunk exists | clustering of profiles; containment and trunk measures |
 | H4 | the difference is knowledge, not language | same-language / same-field controls (§7) |
